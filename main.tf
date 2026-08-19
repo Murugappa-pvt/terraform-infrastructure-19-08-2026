@@ -1,4 +1,4 @@
-resource "azurerm_resource_group" "resource_group" {
+resource "azurerm_resource_group" "resource_group1" {
   for_each = var.rgs
   name     = each.value.name
   location = each.value.location
