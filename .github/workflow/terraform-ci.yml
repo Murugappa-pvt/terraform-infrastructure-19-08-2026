@@ -1,0 +1,63 @@
+name: Terraform CI
+
+on:
+  push:
+    branches:
+      - main
+      - feature
+
+  pull_request:
+    branches:
+      - main
+
+jobs:
+  terraform:
+
+    runs-on: ubuntu-latest
+
+    defaults:
+      run:
+        working-directory: terraform-infrastructure-19-08-2026
+
+    steps:
+
+      - name: Checkout Repository
+        uses: actions/checkout@v4
+
+      - name: Setup Terraform
+        uses: hashicorp/setup-terraform@v3
+
+      - name: Terraform Init
+        run: terraform init
+
+      - name: Terraform Format Check
+        run: terraform fmt -check
+
+      - name: Terraform Validate
+        run: terraform validate
+        
+      - name: Setup TFLint                     
+        uses: terraform-linters/setup-tflint@v4
+                                       
+      - name: Initialize TFLint                
+        run: tflint --init                     
+                                       
+      - name: Run TFLint                       
+        run: tflint  
+          
+      - name: Run tfsec                                                      
+        uses: aquasecurity/tfsec-action@v1.0.3
+        with:                                 
+         working_directory: terraform-infrastructure-19-08-2026     
+         
+      - name: Run Checkov                            
+        uses: bridgecrewio/checkov-action@v12
+        with:                                   
+         directory: pre_prod_env
+         config_file: .checkov.yml
+        
+      - name: Run Trivy                                           
+        uses: aquasecurity/trivy-action@master
+        with:                                 
+         scan-type: config                   
+         scan-ref: terraform-infrastructure-19-08-2026          
